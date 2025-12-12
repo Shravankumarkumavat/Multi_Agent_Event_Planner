@@ -8,7 +8,7 @@ The Tech Innovation Conference (April 10, 2026 at Science Centre Bombay - Audito
 ## Marketing Objectives 
 1. **Secure 350+ confirmed registrations** by March 25, 2026 
 2. Achieve **15,000+ unique social impressions** across platforms 
-3. Maintain ** Rs 190,000 logistics expenditure** while allocating Rs 5,000 from contingency for targeted promotions 
+3. Maintain Rs 190,000 logistics expenditure while allocating Rs 5,000 from contingency for targeted promotions 
 4. Foster post-event networking via dedicated platforms 
 
 ---
@@ -102,4 +102,5 @@ The Tech Innovation Conference (April 10, 2026 at Science Centre Bombay - Audito
 ---
 
 ## Conclusion 
+
 By executing this integrated marketing plan, the Tech Innovation Conference will maximize digital engagement while strictly adhering to the confirmed Rs 200,000 logistics budget. The combination of influencer amplification, platform-specific targeting, and interactive content will ensure **minimum 350 qualified attendees** at Science Centre Bombay on April 10, 2026. All strategies align with venue policies, pre-approved vendor relationships, and compliance requirements outlined in the logistics confirmation.
