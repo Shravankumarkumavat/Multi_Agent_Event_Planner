@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Multi-Agent Event Planner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 20px;
+            height: calc(100vh - 40px);
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            padding: 25px;
+            overflow-y: auto;
+        }
+        
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        h2 { 
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        label {
+            display: block;
+            margin: 12px 0 5px 0;
+            color: #555;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        button { 
+            margin-top: 15px;
+            padding: 14px 20px;
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        #log { 
+            flex: 1;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            background: #fafafa;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            min-height: 300px;
+        }
+        
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-left: 3px solid #ddd;
+            padding-left: 12px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .log-venue { border-left-color: #FF9800; }
+        .log-logistics { border-left-color: #2196F3; }
+        .log-marketing { border-left-color: #9C27B0; }
+        
+        .log-agent {
+            font-weight: bold;
+            color: #2196F3;
+            margin-bottom: 4px;
+        }
+        
+        .log-status {
+            color: #4CAF50;
+            font-style: italic;
+        }
+        
+        .log-error {
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        .human-input-box {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        
+        .human-input-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .human-input-box textarea {
+            width: 100%;
+            min-height: 60px;
+            margin-bottom: 10px;
+            border: 2px solid #ffc107;
+        }
+        
+        .human-input-box button {
+            background: #ffc107;
+            color: #856404;
+            margin-top: 5px;
+        }
+        
+        .human-input-box button:hover {
+            background: #ffb300;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .output-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .output-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .output-content {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            line-height: 1.8;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .venue-card {
+            background: linear-gradient(135deg, #FF9800 0%, #FF5722 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .venue-card h4 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .venue-card p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+        
+        .waiting-msg {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎯 Multi-Agent Event Planner</h1>
+
+<div class="container">
+    <div class="left-panel panel">
+        <div class="form-section">
+            <h2>Event Details</h2>
+            
+            <label>Event Topic *</label>
+            <input type="text" id="event_topic" placeholder="e.g., Tech Innovation Conference" value="Tech Innovation Conference">
+            
+            <label>Event Description *</label>
+            <textarea id="event_description" placeholder="Brief description of the event">A gathering of tech innovators and industry leaders to explore future technologies.</textarea>
+            
+            <label>City *</label>
+            <input type="text" id="event_city" placeholder="e.g., San Francisco" value="San Francisco">
+            
+            <label>Tentative Date *</label>
+            <input type="date" id="tentative_date" value="2024-09-15">
+            
+            <label>Expected Participants *</label>
+            <input type="number" id="expected_participants" placeholder="100" value="500">
+            
+            <label>Budget ($) *</label>
+            <input type="number" id="budget" placeholder="10000" value="20000">
+            
+            <label>Venue Type *</label>
+            <input type="text" id="venue_type" placeholder="Conference Hall" value="Conference Hall">
+            
+            <button id="generateBtn" onclick="generate()">🚀 Start Planning</button>
+        </div>
+        
+        <div style="flex: 1; display: flex; flex-direction: column;">
+            <h3>Agent Activity Log</h3>
+            <div id="log">
+                <div class="waiting-msg">Enter event details and click Start Planning...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="right-panel panel">
+        <h2>📋 Planning Results</h2>
+        
+        <div class="output-section">
+            <h3>🏢 Venue Details</h3>
+            <div id="venue-output" class="output-content">
+                <div class="waiting-msg">Waiting for venue coordinator...</div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>📢 Marketing Report</h3>
+            <div id="marketing-output" class="output-content">
+                <div class="waiting-msg">Waiting for marketing team...</div>
+            </div>
+        </div>
+        
+        <div class="output-section">
+            <h3>📝 Complete Output</h3>
+            <div id="main-output" class="output-content">
+                <div class="waiting-msg">Waiting for all agents to complete...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentSessionId = null;
+let pendingInputRequest = null;
+
+function addLogLine(line) {
+    const logDiv = document.getElementById('log');
+    
+    if (logDiv.querySelector('.waiting-msg')) {
+        logDiv.innerHTML = '';
+    }
+    
+    const entry = document.createElement('div');
+    
+    if (line.includes('Venue Coordinator')) {
+        entry.className = 'log-entry log-venue';
+    } else if (line.includes('Logistics Manager')) {
+        entry.className = 'log-entry log-logistics';
+    } else if (line.includes('Marketing and Communications')) {
+        entry.className = 'log-entry log-marketing';
+    } else {
+        entry.className = 'log-entry';
+    }
+    
+    let formattedLine = line;
+    formattedLine = formattedLine.replace(/(Venue Coordinator|Logistics Manager|Marketing and Communications Agent)/g, 
+        '<span class="log-agent">$1</span>');
+    formattedLine = formattedLine.replace(/(Working Agent:|Starting Task:|Task output:|Agent:)/g, 
+        '<span class="log-status">$1</span>');
+    formattedLine = formattedLine.replace(/(Error|Failed|Exception)/gi, 
+        '<span class="log-error">$1</span>');
+    
+    entry.innerHTML = formattedLine;
+    logDiv.appendChild(entry);
+    logDiv.scrollTop = logDiv.scrollHeight;
+}
+
+function showHumanInputRequest(requestId, prompt) {
+    const logDiv = document.getElementById('log');
+    
+    // Remove any existing input boxes first
+    const existingBoxes = document.querySelectorAll('.human-input-box');
+    existingBoxes.forEach(box => box.remove());
+    
+    const inputBox = document.createElement('div');
+    inputBox.className = 'human-input-box';
+    inputBox.id = `input-${requestId}`;
+    inputBox.innerHTML = `
+        <h4>🤔 Agent needs your input:</h4>
+        <p style="margin-bottom: 10px; color: #856404; font-weight: bold;">${prompt}</p>
+        <textarea id="response-${requestId}" placeholder="Type your response here..." rows="3"></textarea>
+        <button onclick="submitHumanInput('${requestId}')">Submit Response</button>
+    `;
+    
+    logDiv.appendChild(inputBox);
+    logDiv.scrollTop = logDiv.scrollHeight;
+    
+    // Focus on the textarea
+    const textarea = document.getElementById(`response-${requestId}`);
+    textarea.focus();
+    
+    // Allow Enter key to submit (Ctrl+Enter for new line)
+    textarea.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.ctrlKey && !e.shiftKey) {
+            e.preventDefault();
+            submitHumanInput(requestId);
+        }
+    });
+    
+    pendingInputRequest = requestId;
+    console.log('Human input requested:', requestId, prompt);
+}
+
+async function submitHumanInput(requestId) {
+    const responseInput = document.getElementById(`response-${requestId}`);
+    const response = responseInput.value.trim();
+    
+    if (!response) {
+        alert('Please enter a response');
+        return;
+    }
+    
+    console.log('Submitting human input:', currentSessionId, response);
+    
+    // Disable the input while submitting
+    responseInput.disabled = true;
+    const button = document.querySelector(`#input-${requestId} button`);
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner"></span> Submitting...';
+    
+    try {
+        const result = await fetch("http://127.0.0.1:8000/human_input", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ 
+                session_id: currentSessionId,
+                response: response 
+            })
+        });
+        
+        const data = await result.json();
+        console.log('Human input response:', data);
+        
+        if (data.status === 'ok') {
+            const inputBox = document.getElementById(`input-${requestId}`);
+            inputBox.style.background = '#d4edda';
+            inputBox.style.borderColor = '#28a745';
+            inputBox.innerHTML = `
+                <p style="color: #155724; font-weight: bold;">✓ Your response has been sent:</p>
+                <p style="color: #155724; font-style: italic; margin-top: 5px;">"${response}"</p>
+            `;
+            
+            addLogLine(`✓ Human feedback submitted: ${response}`);
+            pendingInputRequest = null;
+        } else {
+            throw new Error('Failed to submit response');
+        }
+        
+    } catch (err) {
+        console.error('Error submitting human input:', err);
+        alert('Failed to submit response. Please try again.');
+        responseInput.disabled = false;
+        button.disabled = false;
+        button.innerHTML = 'Submit Response';
+    }
+}
+
+async function generate() {
+    const eventTopic = document.getElementById('event_topic').value.trim();
+    const eventDescription = document.getElementById('event_description').value.trim();
+    const eventCity = document.getElementById('event_city').value.trim();
+    const tentativeDate = document.getElementById('tentative_date').value;
+    const expectedParticipants = document.getElementById('expected_participants').value;
+    const budget = document.getElementById('budget').value;
+    const venueType = document.getElementById('venue_type').value.trim();
+    
+    if (!eventTopic || !eventCity || !tentativeDate || !expectedParticipants || !budget) {
+        alert('Please fill in all required fields');
+        return;
+    }
+    
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Planning in Progress...';
+    
+    const logDiv = document.getElementById('log');
+    logDiv.innerHTML = '<div class="waiting-msg"><span class="spinner"></span> Initializing agents...</div>';
+    
+    document.getElementById('venue-output').innerHTML = '<div class="waiting-msg"><span class="spinner"></span> Searching for venues...</div>';
+    document.getElementById('Report-output').innerHTML = '<div class="waiting-msg"><span class="spinner"></span> Creating Report...</div>';
+    document.getElementById('main-output').innerHTML = '<div class="waiting-msg"><span class="spinner"></span> Processing...</div>';
+    
+    try {
+        const response = await fetch("http://127.0.0.1:8000/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                event_topic: eventTopic,
+                event_description: eventDescription,
+                event_city: eventCity,
+                tentative_date: tentativeDate,
+                expected_participants: expectedParticipants,
+                budget: budget,
+                venue_type: venueType
+            })
+        });
+        
+        const data = await response.json();
+        currentSessionId = data.session_id;
+        
+        const eventSource = new EventSource(`http://127.0.0.1:8000/stream/${currentSessionId}`);
+        
+        eventSource.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            
+            if (data.type === 'log') {
+                addLogLine(data.content);
+            } else if (data.type === 'human_input_request') {
+                showHumanInputRequest(data.request_id, data.prompt);
+            } else if (data.type === 'done') {
+                const result = data.result;
+                
+                // Display venue details
+                if (result.venue_details) {
+                    const venue = result.venue_details;
+                    document.getElementById('venue-output').innerHTML = `
+                        <div class="venue-card">
+                            <h4>${venue.name}</h4>
+                            <p>📍 <strong>Address:</strong> ${venue.address}</p>
+                            <p>👥 <strong>Capacity:</strong> ${venue.capacity} people</p>
+                            <p>✅ <strong>Status:</strong> ${venue.booking_status}</p>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('venue-output').innerHTML = '<p>No venue details available</p>';
+                }
+                
+                // Display marketing report
+                if (result.marketing_report) {
+                    document.getElementById('marketing-output').innerHTML = marked.parse(result.marketing_report);
+                } else {
+                    document.getElementById('marketing-output').innerHTML = '<p>No marketing report available</p>';
+                }
+                
+                // Display main output
+                if (result.main_output) {
+                    document.getElementById('main-output').innerHTML = `<pre>${result.main_output}</pre>`;
+                } else if (result.error) {
+                    document.getElementById('main-output').innerHTML = `<p style="color: red;">${result.error}</p>`;
+                }
+                
+                eventSource.close();
+                btn.disabled = false;
+                btn.innerHTML = '🚀 Start Planning';
+                
+                addLogLine('✓ Event planning completed!');
+            }
+        };
+        
+        eventSource.onerror = (error) => {
+            console.error('SSE Error:', error);
+            eventSource.close();
+            addLogLine('Connection error occurred');
+            btn.disabled = false;
+            btn.innerHTML = '🚀 Start Planning';
+        };
+        
+    } catch (err) {
+        console.error(err);
+        logDiv.innerHTML = '<div style="color: red;">Error: Could not connect to backend. Make sure the server is running on http://127.0.0.1:8000</div>';
+        btn.disabled = false;
+        btn.innerHTML = '🚀 Start Planning';
+    }
+}
+
+// Allow Ctrl+Enter to submit
+document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter' && !pendingInputRequest) {
+        generate();
+    }
+});
+</script>
+
+</body>
+</html>
